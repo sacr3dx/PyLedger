@@ -8,7 +8,7 @@ from starlette.status import HTTP_404_NOT_FOUND
 
 from application.dto import TransactionDTO
 from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor, \
-    UpdateTransactionInteractor
+    UpdateTransactionInteractor, AllReadTransactionInteractor
 from domain.entities import TransactionDM
 
 transaction_router = APIRouter(prefix="/transaction", route_class=DishkaRoute, tags=["Transaction_functions"])
@@ -100,9 +100,16 @@ async def update_transaction(
 
     return result
 
-# {
-#   "category_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-#   "amount": 68,
-#   "description": "Test_new",
-#   "date": "2026-12-01T18:23:02.130Z"
-# }
+@transaction_router.get("/all_transactions")
+async def get_all_transactions(
+        interactor: FromDishka[AllReadTransactionInteractor]
+) -> list[TransactionDM]:
+    result = await interactor(user_id=user_get())
+
+    if not result:
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND,
+            detail="Transactions not found"
+        )
+
+    return result

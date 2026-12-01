@@ -92,3 +92,16 @@ class UpdateTransactionInteractor:
         )
 
         return await self._update_transaction.update(user_id, uuid, transaction)
+
+class AllReadTransactionInteractor:
+    def __init__(
+            self,
+            all_read_transaction: interfaces.AllTransactionReader
+    ) -> None:
+        self._all_read_transaction = all_read_transaction
+
+    async def __call__(
+            self,
+            user_id: UUID
+    ) -> list[TransactionDM]:
+        return await self._all_read_transaction.read_all(user_id)

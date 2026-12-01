@@ -153,4 +153,23 @@ class TransactionGateway(
         self,
         user_id: UUID
     ) -> list[entities.TransactionDM]:
-        ...
+        result = await self._session.execute(
+            select(TransactionsModel)
+        )
+
+        rows = result.scalars().all()
+        if not rows:
+            return []
+
+        transactions=[
+            entities.TransactionDM(
+                id=row.id,
+                user_id=row.user_id,
+                category_id=row.category_id,
+                amount=row.amount,
+                description=row.description,
+                date=row.date
+            ) for row in rows
+        ]
+
+        return transactions
