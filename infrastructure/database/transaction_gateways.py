@@ -1,6 +1,7 @@
+from datetime import timezone
 from uuid import UUID
 
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from application.interfaces import (
@@ -122,17 +123,31 @@ class TransactionGateway(
 
     async def update(
         self,
+        user_id: UUID,
         uuid: UUID,
         transaction: entities.TransactionDM
-    ) -> None:
-        # update(TransactionsModel).where(TransactionsModel.id == uuid).values(
-        #         amount=transaction.amount,
-        #         description=transaction.description,
-        #         date=transaction.date
-        #     )
-        #
-        # await self._session.commit()
-        ...
+    ) -> str | None:
+        date = transaction.date
+        if date.utcoffset() is not None:
+            date = date.astimezone(timezone.utc).replace(tzinfo=None)
+
+        result = await self._session.execute(
+            update(TransactionsModel)
+            .where(TransactionsModel.id == uuid)
+            .values(
+                amount=transaction.amount,
+                description=transaction.description,
+                date=date
+            )
+            .returning(TransactionsModel.id)
+        )
+
+        if result.scalar_one_or_none() is None:
+            return None
+
+        await self._session.commit()
+        return "Transaction has been updated"
+
 
     async  def read_all(
         self,

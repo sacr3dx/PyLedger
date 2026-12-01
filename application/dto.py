@@ -1,3 +1,4 @@
+from datetime import datetime
 from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
@@ -25,3 +26,4 @@ class TransactionDTO:
     category_id: UUID
     amount: Decimal
     description: str | None
+    date: datetime

@@ -68,3 +68,27 @@ class DeleteTransactionInteractor:
             uuid: UUID
     ) -> str | None:
         return await self._delete_transaction.del_by_uuid(user_id, uuid)
+
+class UpdateTransactionInteractor:
+    def __init__(
+            self,
+            update_transaction: interfaces.TransactionUpdater
+    ) -> None:
+        self._update_transaction = update_transaction
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID,
+            dt: TransactionDTO
+    ) -> str | None:
+        transaction = TransactionDM(
+            id=uuid,
+            user_id=user_id,
+            category_id=dt.category_id,
+            amount=dt.amount,
+            description=dt.description,
+            date=dt.date,
+        )
+
+        return await self._update_transaction.update(user_id, uuid, transaction)

@@ -7,7 +7,8 @@ from uuid import UUID
 from starlette.status import HTTP_404_NOT_FOUND
 
 from application.dto import TransactionDTO
-from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor
+from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor, \
+    UpdateTransactionInteractor
 from domain.entities import TransactionDM
 
 transaction_router = APIRouter(prefix="/transaction", route_class=DishkaRoute, tags=["Transaction_functions"])
@@ -25,7 +26,8 @@ async def add_transaction(
     dto = TransactionDTO(
         category_id=data.category_id,
         amount=data.amount,
-        description=data.description
+        description=data.description,
+        date=data.date
     )
 
     result = await interactor(
@@ -69,3 +71,38 @@ async def delete_transaction(
         )
 
     return result
+
+@transaction_router.patch("/{transaction_id:uuid}")
+async def update_transaction(
+        transaction_id: Annotated[UUID, Path(description="Transaction_ID", title="Transaction_ID")],
+        data: TransactionDTO,
+        interactor: FromDishka[UpdateTransactionInteractor]
+) -> str:
+
+    dto = TransactionDTO(
+        category_id=data.category_id,
+        amount=data.amount,
+        description=data.description,
+        date=data.date
+    )
+
+    result = await interactor(
+        user_id=user_get(),
+        uuid=transaction_id,
+        dt=dto
+    )
+
+    if result is None:
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND,
+            detail="Transaction not found"
+        )
+
+    return result
+
+# {
+#   "category_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+#   "amount": 68,
+#   "description": "Test_new",
+#   "date": "2026-12-01T18:23:02.130Z"
+# }

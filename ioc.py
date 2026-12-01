@@ -5,7 +5,8 @@ from dishka import AnyOf, Provider, Scope, provide, from_context
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from application import interfaces
-from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor
+from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor, \
+    UpdateTransactionInteractor
 from config import Config
 from infrastructure.database.database import new_session_maker
 from infrastructure.database.transaction_gateways import TransactionGateway
@@ -62,5 +63,6 @@ class AppProvide(Provider):
     add_transaction_interactor = provide(AddTransactionInteractor, scope=Scope.REQUEST)
     read_transaction_interactor = provide(ReadTransactionInteractor, scope=Scope.REQUEST)
     delete_transaction_interactor = provide(DeleteTransactionInteractor, scope=Scope.REQUEST)
+    update_transaction_interactor = provide(UpdateTransactionInteractor, scope=Scope.REQUEST)
 
     config = from_context(provides=Config, scope=Scope.APP)
