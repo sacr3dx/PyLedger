@@ -40,3 +40,17 @@ class AddTransactionInteractor:
         )
 
         return await self._add_transaction.save(transaction)
+
+class ReadTransactionInteractor:
+    def __init__(
+            self,
+            read_transaction: interfaces.TransactionReader
+    ) -> None:
+        self._read_transaction = read_transaction
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID
+    ) -> TransactionDM | None:
+        return await self._read_transaction.read_by_uuid(user_id, uuid)

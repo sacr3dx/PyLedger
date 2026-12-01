@@ -12,7 +12,6 @@ from application.interfaces import (
     CategoryReader
 )
 from domain import entities
-from domain.entities import TransactionDM
 from infrastructure.database.models import TransactionsModel, CategoriesModel
 
 
@@ -71,11 +70,45 @@ class TransactionGateway(
 
     async def update(
         self,
-        user_id: UUID,
         uuid: UUID,
-        transaction: TransactionDM
+        transaction: entities.TransactionDM
     ) -> None:
+        # update(TransactionsModel).where(TransactionsModel.id == uuid).values(
+        #         amount=transaction.amount,
+        #         description=transaction.description,
+        #         date=transaction.date
+        #     )
+        #
+        # await self._session.commit()
         ...
+
+
+    async def read_by_uuid(
+        self,
+        user_id: UUID,
+        uuid: UUID
+    ) -> entities.TransactionDM | None:
+        result = await self._session.execute(
+            select(TransactionsModel).where(
+                TransactionsModel.id == uuid,
+                TransactionsModel.user_id == user_id
+            )
+        )
+
+        model = result.scalar_one_or_none()
+
+        if model is None:
+            return None
+
+        return entities.TransactionDM(
+            id=model.id,
+            user_id=model.user_id,
+            category_id=model.category_id,
+            amount=model.amount,
+            description=model.description,
+            date=model.date
+        )
+
 
     async def del_by_uuid(
         self,
@@ -84,15 +117,9 @@ class TransactionGateway(
     ) -> str | None:
         ...
 
-    async def read_by_uuid(
-            self,
-            user_id: UUID,
-            uuid: UUID
-    ) -> TransactionDM | None:
-        ...
 
     async  def read_all(
         self,
         user_id: UUID
-    ) -> list[TransactionDM]:
+    ) -> list[entities.TransactionDM]:
         ...

@@ -1,9 +1,13 @@
+from typing import Annotated
+
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
-from fastapi import APIRouter
+from fastapi import APIRouter, Path, HTTPException
 from uuid import UUID
 
+from starlette.status import HTTP_404_NOT_FOUND
+
 from application.dto import TransactionDTO
-from application.interactors import AddTransactionInteractor
+from application.interactors import AddTransactionInteractor, ReadTransactionInteractor
 from domain.entities import TransactionDM
 
 transaction_router = APIRouter(prefix="/transaction", route_class=DishkaRoute, tags=["Transaction_functions"])
@@ -28,3 +32,21 @@ async def add_transaction(
         user_id=user_get(),
         dt=dto)
     return result
+
+@transaction_router.get("/{transaction_id:uuid}")
+async def get_transaction(
+        transaction_id: Annotated[UUID, Path(description="Transaction_ID", title="Transaction_ID")],
+        interactor: FromDishka[ReadTransactionInteractor]
+) -> TransactionDM:
+    transaction_dm = await interactor(
+        user_id=user_get(),
+        uuid=transaction_id
+    )
+
+    if transaction_dm is None:
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND,
+            detail="Spending not found"
+        )
+
+    return transaction_dm
