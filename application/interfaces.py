@@ -24,6 +24,7 @@ class TransactionCreator(Protocol):
         transaction: TransactionDM
     ) -> TransactionDM: 
         ...
+
 class TransactionUpdater(Protocol):
     @abstractmethod
     async def update(
@@ -31,7 +32,7 @@ class TransactionUpdater(Protocol):
         user_id: UUID,
         uuid: UUID,
         transaction: TransactionDM
-    ) -> None:
+    ) -> str | None:
         ...
 
 class TransactionDeleter(Protocol):

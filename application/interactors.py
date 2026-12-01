@@ -40,3 +40,68 @@ class AddTransactionInteractor:
         )
 
         return await self._add_transaction.save(transaction)
+
+class ReadTransactionInteractor:
+    def __init__(
+            self,
+            read_transaction: interfaces.TransactionReader
+    ) -> None:
+        self._read_transaction = read_transaction
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID
+    ) -> TransactionDM | None:
+        return await self._read_transaction.read_by_uuid(user_id, uuid)
+
+class DeleteTransactionInteractor:
+    def __init__(
+            self,
+            delete_transaction: interfaces.TransactionDeleter
+    ) -> None:
+        self._delete_transaction = delete_transaction
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID
+    ) -> str | None:
+        return await self._delete_transaction.del_by_uuid(user_id, uuid)
+
+class UpdateTransactionInteractor:
+    def __init__(
+            self,
+            update_transaction: interfaces.TransactionUpdater
+    ) -> None:
+        self._update_transaction = update_transaction
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID,
+            dt: TransactionDTO
+    ) -> str | None:
+        transaction = TransactionDM(
+            id=uuid,
+            user_id=user_id,
+            category_id=dt.category_id,
+            amount=dt.amount,
+            description=dt.description,
+            date=dt.date,
+        )
+
+        return await self._update_transaction.update(user_id, uuid, transaction)
+
+class AllReadTransactionInteractor:
+    def __init__(
+            self,
+            all_read_transaction: interfaces.AllTransactionReader
+    ) -> None:
+        self._all_read_transaction = all_read_transaction
+
+    async def __call__(
+            self,
+            user_id: UUID
+    ) -> list[TransactionDM]:
+        return await self._all_read_transaction.read_all(user_id)

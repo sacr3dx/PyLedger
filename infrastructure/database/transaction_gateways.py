@@ -1,6 +1,7 @@
+from datetime import timezone
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from application.interfaces import (
@@ -12,7 +13,6 @@ from application.interfaces import (
     CategoryReader
 )
 from domain import entities
-from domain.entities import TransactionDM
 from infrastructure.database.models import TransactionsModel, CategoriesModel
 
 
@@ -69,30 +69,107 @@ class TransactionGateway(
 
         return transaction
 
+
+    async def read_by_uuid(
+        self,
+        user_id: UUID,
+        uuid: UUID
+    ) -> entities.TransactionDM | None:
+        result = await self._session.execute(
+            select(TransactionsModel)
+            .where(
+                TransactionsModel.id == uuid,
+                TransactionsModel.user_id == user_id
+            )
+        )
+
+        model = result.scalar_one_or_none()
+
+        if model is None:
+            return None
+
+        return entities.TransactionDM(
+            id=model.id,
+            user_id=model.user_id,
+            category_id=model.category_id,
+            amount=model.amount,
+            description=model.description,
+            date=model.date
+        )
+
+
+    async def del_by_uuid(
+        self,
+        user_id: UUID,
+        uuid: UUID
+    ) -> str | None:
+        result = await self._session.execute(
+            delete(TransactionsModel)
+            .where(
+                TransactionsModel.id == uuid,
+                TransactionsModel.user_id == user_id
+            )
+            .returning(TransactionsModel.id)
+        )
+
+
+        if result.scalar_one_or_none() is None:
+            return None
+
+        await self._session.commit()
+
+        return "Transaction has been deleted"
+
+
     async def update(
         self,
         user_id: UUID,
         uuid: UUID,
-        transaction: TransactionDM
-    ) -> None:
-        ...
-
-    async def del_by_uuid(
-        self,
-        uuid: UUID,
-        user_id: UUID
+        transaction: entities.TransactionDM
     ) -> str | None:
-        ...
+        date = transaction.date
+        if date.utcoffset() is not None:
+            date = date.astimezone(timezone.utc).replace(tzinfo=None)
 
-    async def read_by_uuid(
-            self,
-            user_id: UUID,
-            uuid: UUID
-    ) -> TransactionDM | None:
-        ...
+        result = await self._session.execute(
+            update(TransactionsModel)
+            .where(TransactionsModel.id == uuid)
+            .values(
+                amount=transaction.amount,
+                description=transaction.description,
+                date=date
+            )
+            .returning(TransactionsModel.id)
+        )
+
+        if result.scalar_one_or_none() is None:
+            return None
+
+        await self._session.commit()
+        return "Transaction has been updated"
+
 
     async  def read_all(
         self,
         user_id: UUID
-    ) -> list[TransactionDM]:
-        ...
+    ) -> list[entities.TransactionDM]:
+        result = await self._session.execute(
+            select(TransactionsModel)
+        )
+
+        rows = result.scalars().all()
+        if not rows:
+            return []
+
+        transactions=[
+            entities.TransactionDM(
+                id=row.id,
+                user_id=row.user_id,
+                category_id=row.category_id,
+                amount=row.amount,
+                description=row.description,
+                date=row.date
+            ) for row in rows
+        ]
+
+        return transactions
