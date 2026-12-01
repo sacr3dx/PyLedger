@@ -7,7 +7,7 @@ from uuid import UUID
 from starlette.status import HTTP_404_NOT_FOUND
 
 from application.dto import TransactionDTO
-from application.interactors import AddTransactionInteractor, ReadTransactionInteractor
+from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor
 from domain.entities import TransactionDM
 
 transaction_router = APIRouter(prefix="/transaction", route_class=DishkaRoute, tags=["Transaction_functions"])
@@ -46,7 +46,26 @@ async def get_transaction(
     if transaction_dm is None:
         raise HTTPException(
             status_code=HTTP_404_NOT_FOUND,
-            detail="Spending not found"
+            detail="Transaction not found"
         )
 
     return transaction_dm
+
+@transaction_router.delete("/{transaction_id:uuid}")
+async def delete_transaction(
+        transaction_id: Annotated[UUID, Path(description="Transaction_ID", title="Transaction_ID")],
+        interactor: FromDishka[DeleteTransactionInteractor]
+) -> str:
+
+    result = await interactor(
+        user_id=user_get(),
+        uuid=transaction_id
+    )
+
+    if result is None:
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND,
+            detail="Transaction not found"
+        )
+
+    return result

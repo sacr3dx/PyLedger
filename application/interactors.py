@@ -54,3 +54,17 @@ class ReadTransactionInteractor:
             uuid: UUID
     ) -> TransactionDM | None:
         return await self._read_transaction.read_by_uuid(user_id, uuid)
+
+class DeleteTransactionInteractor:
+    def __init__(
+            self,
+            delete_transaction: interfaces.TransactionDeleter
+    ) -> None:
+        self._delete_transaction = delete_transaction
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID
+    ) -> str | None:
+        return await self._delete_transaction.del_by_uuid(user_id, uuid)

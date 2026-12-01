@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from application.interfaces import (
@@ -68,20 +68,6 @@ class TransactionGateway(
 
         return transaction
 
-    async def update(
-        self,
-        uuid: UUID,
-        transaction: entities.TransactionDM
-    ) -> None:
-        # update(TransactionsModel).where(TransactionsModel.id == uuid).values(
-        #         amount=transaction.amount,
-        #         description=transaction.description,
-        #         date=transaction.date
-        #     )
-        #
-        # await self._session.commit()
-        ...
-
 
     async def read_by_uuid(
         self,
@@ -89,7 +75,8 @@ class TransactionGateway(
         uuid: UUID
     ) -> entities.TransactionDM | None:
         result = await self._session.execute(
-            select(TransactionsModel).where(
+            select(TransactionsModel)
+            .where(
                 TransactionsModel.id == uuid,
                 TransactionsModel.user_id == user_id
             )
@@ -112,11 +99,40 @@ class TransactionGateway(
 
     async def del_by_uuid(
         self,
-        uuid: UUID,
-        user_id: UUID
+        user_id: UUID,
+        uuid: UUID
     ) -> str | None:
-        ...
+        result = await self._session.execute(
+            delete(TransactionsModel)
+            .where(
+                TransactionsModel.id == uuid,
+                TransactionsModel.user_id == user_id
+            )
+            .returning(TransactionsModel.id)
+        )
 
+
+        if result.scalar_one_or_none() is None:
+            return None
+
+        await self._session.commit()
+
+        return "Transaction has been deleted"
+
+
+    async def update(
+        self,
+        uuid: UUID,
+        transaction: entities.TransactionDM
+    ) -> None:
+        # update(TransactionsModel).where(TransactionsModel.id == uuid).values(
+        #         amount=transaction.amount,
+        #         description=transaction.description,
+        #         date=transaction.date
+        #     )
+        #
+        # await self._session.commit()
+        ...
 
     async  def read_all(
         self,
