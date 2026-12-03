@@ -12,12 +12,15 @@ psycopg2-binary==2.9.13
 pydantic==2.14.3
 pydantic_core==2.50.4
 python-dateutil==4.0.0
-SQLAlchemy==2.1.9
+SQLAlchemy[asyncio]==2.1.9
 starlette==1.10.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
 uvicorn==0.54.0
 
-dishka
-argon2
+alembic==1.20.1
+argon2-cffi==25.1.0
+asyncpg==0.32.0
+dishka==1.10.1
+python-dotenv==1.2.4
