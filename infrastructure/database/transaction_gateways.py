@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import select, delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from application.interfaces import (
+from application.interfaces.transactions import (
     AllTransactionReader,
     TransactionCreator,
     TransactionDeleter,

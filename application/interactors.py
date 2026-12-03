@@ -1,6 +1,6 @@
 import datetime
 
-from application import interfaces
+from application.interfaces import transactions
 from application.dto import TransactionDTO
 from domain.entities import TransactionDM
 from uuid import UUID
@@ -8,9 +8,9 @@ from uuid import UUID
 class AddTransactionInteractor:
     def __init__(
         self,
-        add_transaction: interfaces.TransactionCreator,
-        category_reader: interfaces.CategoryReader,
-        generate_uuid: interfaces.GenerateUUID,
+        add_transaction: transactions.TransactionCreator,
+        category_reader: transactions.CategoryReader,
+        generate_uuid: transactions.GenerateUUID,
     ) -> None:
         self._add_transaction = add_transaction
         self._category_reader = category_reader
@@ -44,7 +44,7 @@ class AddTransactionInteractor:
 class ReadTransactionInteractor:
     def __init__(
             self,
-            read_transaction: interfaces.TransactionReader
+            read_transaction: transactions.TransactionReader
     ) -> None:
         self._read_transaction = read_transaction
 
@@ -58,7 +58,7 @@ class ReadTransactionInteractor:
 class DeleteTransactionInteractor:
     def __init__(
             self,
-            delete_transaction: interfaces.TransactionDeleter
+            delete_transaction: transactions.TransactionDeleter
     ) -> None:
         self._delete_transaction = delete_transaction
 
@@ -72,7 +72,7 @@ class DeleteTransactionInteractor:
 class UpdateTransactionInteractor:
     def __init__(
             self,
-            update_transaction: interfaces.TransactionUpdater
+            update_transaction: transactions.TransactionUpdater
     ) -> None:
         self._update_transaction = update_transaction
 
@@ -96,7 +96,7 @@ class UpdateTransactionInteractor:
 class AllReadTransactionInteractor:
     def __init__(
             self,
-            all_read_transaction: interfaces.AllTransactionReader
+            all_read_transaction: transactions.AllTransactionReader
     ) -> None:
         self._all_read_transaction = all_read_transaction
 

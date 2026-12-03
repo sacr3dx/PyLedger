@@ -4,9 +4,9 @@ from uuid import uuid4
 from dishka import AnyOf, Provider, Scope, provide, from_context
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from application import interfaces
 from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor, \
     UpdateTransactionInteractor, AllReadTransactionInteractor
+from application.interfaces import transactions
 from config import Config
 from infrastructure.database.database import new_session_maker
 from infrastructure.database.transaction_gateways import TransactionGateway
@@ -15,7 +15,7 @@ from infrastructure.database.transaction_gateways import TransactionGateway
 class AppProvide(Provider):
 
     @provide(scope=Scope.APP)
-    def get_uuid_generator(self) -> interfaces.GenerateUUID:
+    def get_uuid_generator(self) -> transactions.GenerateUUID:
         return uuid4
     
     @provide(scope=Scope.APP)
@@ -50,12 +50,12 @@ class AppProvide(Provider):
         TransactionGateway,
         scope=Scope.REQUEST,
         provides=AnyOf[
-            interfaces.TransactionCreator,
-            interfaces.TransactionReader,
-            interfaces.AllTransactionReader,
-            interfaces.TransactionUpdater,
-            interfaces.TransactionDeleter,
-            interfaces.CategoryReader
+            transactions.TransactionCreator,
+            transactions.TransactionReader,
+            transactions.AllTransactionReader,
+            transactions.TransactionUpdater,
+            transactions.TransactionDeleter,
+            transactions.CategoryReader
         ]
     )
 
