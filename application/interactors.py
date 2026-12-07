@@ -120,7 +120,7 @@ class CreateUserInteractor:
     async def __call__(
             self,
             dt: UserCreateDTO
-    ) -> None:
+    ) -> str | None:
         password = self._hash_password.hash(dt.hashed_password)
 
         user = UserDM(

@@ -23,5 +23,12 @@ class UserCreator(Protocol):
     async def create(
             self,
             user: UserDM
-    ) -> None:
+    ) -> str:
         ...
+
+# class UserLogin(Protocol):
+#     @abstractmethod
+#     async def login(
+#             self,
+#             user: UserDM
+#     ):

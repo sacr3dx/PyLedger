@@ -180,7 +180,7 @@ class TransactionGateway(
     async def create(
             self,
             user: entities.UserDM
-    ) -> None:
+    ) -> str:
         model = UsersModel(
             id=user.id,
             username=user.username,
@@ -190,3 +190,4 @@ class TransactionGateway(
         )
         self._session.add(model)
         await self._session.commit()
+        return "User has registered"

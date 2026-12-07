@@ -10,6 +10,6 @@ user_router = APIRouter(prefix="/user", route_class=DishkaRoute, tags=["Auth_fun
 async def add_user(
         data: UserCreateDTO,
         interactor: FromDishka[CreateUserInteractor]
-) -> None:
+) -> str:
+    return await interactor(dt=data)
 
-    await interactor(dt=data)
