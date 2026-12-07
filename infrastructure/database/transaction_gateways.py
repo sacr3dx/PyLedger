@@ -12,8 +12,10 @@ from application.interfaces.transactions import (
     TransactionUpdater,
     CategoryReader
 )
+
+from application.interfaces.auth import UserCreator
 from domain import entities
-from infrastructure.database.models import TransactionsModel, CategoriesModel
+from infrastructure.database.models import TransactionsModel, CategoriesModel, UsersModel
 
 
 class TransactionGateway(
@@ -22,7 +24,8 @@ class TransactionGateway(
     AllTransactionReader,
     TransactionUpdater,
     TransactionDeleter,
-    CategoryReader
+    CategoryReader,
+    UserCreator
 ):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -55,7 +58,7 @@ class TransactionGateway(
     async def save(
         self,
         transaction: entities.TransactionDM
-        ) -> entities.TransactionDM:
+    ) -> entities.TransactionDM:
         model = TransactionsModel(
             id=transaction.id,
             user_id=transaction.user_id,
@@ -173,3 +176,17 @@ class TransactionGateway(
         ]
 
         return transactions
+
+    async def create(
+            self,
+            user: entities.UserDM
+    ) -> None:
+        model = UsersModel(
+            id=user.id,
+            username=user.username,
+            email=user.email,
+            hashed_password=user.hashed_password,
+            created_at=user.created_at
+        )
+        self._session.add(model)
+        await self._session.commit()

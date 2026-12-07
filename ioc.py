@@ -4,10 +4,17 @@ from uuid import uuid4
 from dishka import AnyOf, Provider, Scope, provide, from_context
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor, \
-    UpdateTransactionInteractor, AllReadTransactionInteractor
-from application.interfaces import transactions
+from application.interactors import(
+    AddTransactionInteractor,
+    ReadTransactionInteractor,
+    DeleteTransactionInteractor,
+    UpdateTransactionInteractor,
+    AllReadTransactionInteractor,
+    CreateUserInteractor
+)
+from application.interfaces import transactions, auth
 from config import Config
+from infrastructure.auth.password_hasher import Argon2PasswordHasher
 from infrastructure.database.database import new_session_maker
 from infrastructure.database.transaction_gateways import TransactionGateway
 
@@ -55,15 +62,25 @@ class AppProvide(Provider):
             transactions.AllTransactionReader,
             transactions.TransactionUpdater,
             transactions.TransactionDeleter,
-            transactions.CategoryReader
+            transactions.CategoryReader,
+            auth.UserCreator
         ]
     )
 
-    # Interactors for operation with transaction
+    password_hasher = provide(
+        Argon2PasswordHasher,
+        provides=auth.AuthPasswordHasher,
+        scope=Scope.APP,
+    )
+
+    # Interactors for operation with transactions
     add_transaction_interactor = provide(AddTransactionInteractor, scope=Scope.REQUEST)
     read_transaction_interactor = provide(ReadTransactionInteractor, scope=Scope.REQUEST)
     delete_transaction_interactor = provide(DeleteTransactionInteractor, scope=Scope.REQUEST)
     update_transaction_interactor = provide(UpdateTransactionInteractor, scope=Scope.REQUEST)
     all_read_transaction_interactor = provide(AllReadTransactionInteractor, scope=Scope.REQUEST)
+
+    # Interactors for operation with users
+    add_user_interactor = provide(CreateUserInteractor, scope=Scope.REQUEST)
 
     config = from_context(provides=Config, scope=Scope.APP)

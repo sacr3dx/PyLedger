@@ -1,5 +1,6 @@
 from abc import abstractmethod
 from typing import Protocol
+from domain.entities import UserDM
 
 class AuthPasswordHasher(Protocol):
     @abstractmethod
@@ -15,4 +16,12 @@ class AuthPasswordHasher(Protocol):
             password: str,
             hashed_password: str
     ) -> bool:
+        ...
+
+class UserCreator(Protocol):
+    @abstractmethod
+    async def create(
+            self,
+            user: UserDM
+    ) -> None:
         ...

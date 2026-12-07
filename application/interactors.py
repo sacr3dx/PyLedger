@@ -1,8 +1,8 @@
 import datetime
 
-from application.interfaces import transactions
-from application.dto import TransactionDTO
-from domain.entities import TransactionDM
+from application.interfaces import transactions, auth
+from application.dto import TransactionDTO, UserCreateDTO
+from domain.entities import TransactionDM, UserDM
 from uuid import UUID
 
 class AddTransactionInteractor:
@@ -105,3 +105,30 @@ class AllReadTransactionInteractor:
             user_id: UUID
     ) -> list[TransactionDM]:
         return await self._all_read_transaction.read_all(user_id)
+
+class CreateUserInteractor:
+    def __init__(
+            self,
+            create_user: auth.UserCreator,
+            generate_uuid: transactions.GenerateUUID,
+            hash_password: auth.AuthPasswordHasher
+    ) -> None:
+        self._create_user = create_user
+        self._generate_uuid = generate_uuid
+        self._hash_password = hash_password
+
+    async def __call__(
+            self,
+            dt: UserCreateDTO
+    ) -> None:
+        password = self._hash_password.hash(dt.hashed_password)
+
+        user = UserDM(
+            id=self._generate_uuid(),
+            username=dt.username,
+            email=dt.email,
+            hashed_password=password,
+            created_at=datetime.datetime.now()
+        )
+
+        await self._create_user.create(user)

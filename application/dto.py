@@ -3,11 +3,13 @@ from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
 
+from pydantic import EmailStr
+
 
 @dataclass(slots=True)
 class UserCreateDTO:
     username: str
-    email: str
+    email: EmailStr
     hashed_password: str
 
 @dataclass(slots=True)

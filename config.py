@@ -11,10 +11,10 @@ class PostgresConfig(BaseModel):
     login: str
     password: str
     database: str
-#
-# class RedisConfig(BaseModel):
-#     host: str
-#     port: int
+
+class RedisConfig(BaseModel):
+    host: str
+    port: int
 
 class Config(BaseModel):
     postgres: PostgresConfig = Field(
@@ -27,9 +27,9 @@ class Config(BaseModel):
         )
     )
 
-    # redis: RedisConfig = Field(
-    #     default_factory=lambda: RedisConfig(
-    #         host=env["REDIS_HOST"],
-    #         port=int(env["REDIS_PORT"])
-    #     )
-    # )
+    redis: RedisConfig = Field(
+        default_factory=lambda: RedisConfig(
+            host=env["REDIS_HOST"],
+            port=int(env["REDIS_PORT"])
+        )
+    )
