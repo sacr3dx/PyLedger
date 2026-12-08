@@ -11,6 +11,7 @@ class GenerateUUID(Protocol):
         ...
 
 class CategoryReader(Protocol):
+    @abstractmethod
     async def read_by_category(
         self,
         user_id: UUID,

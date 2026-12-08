@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import select, delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from application.interfaces import (
+from application.interfaces.transactions import (
     AllTransactionReader,
     TransactionCreator,
     TransactionDeleter,
@@ -12,8 +12,11 @@ from application.interfaces import (
     TransactionUpdater,
     CategoryReader
 )
+
+from application.interfaces.auth import UserCreator, UserReader
 from domain import entities
-from infrastructure.database.models import TransactionsModel, CategoriesModel
+from domain.entities import UserDM
+from infrastructure.database.models import TransactionsModel, CategoriesModel, UsersModel
 
 
 class TransactionGateway(
@@ -22,7 +25,9 @@ class TransactionGateway(
     AllTransactionReader,
     TransactionUpdater,
     TransactionDeleter,
-    CategoryReader
+    CategoryReader,
+    UserCreator,
+    UserReader
 ):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -55,7 +60,7 @@ class TransactionGateway(
     async def save(
         self,
         transaction: entities.TransactionDM
-        ) -> entities.TransactionDM:
+    ) -> entities.TransactionDM:
         model = TransactionsModel(
             id=transaction.id,
             user_id=transaction.user_id,
@@ -133,7 +138,10 @@ class TransactionGateway(
 
         result = await self._session.execute(
             update(TransactionsModel)
-            .where(TransactionsModel.id == uuid)
+            .where(
+                TransactionsModel.id == uuid,
+                TransactionsModel.user_id == user_id
+            )
             .values(
                 amount=transaction.amount,
                 description=transaction.description,
@@ -154,7 +162,7 @@ class TransactionGateway(
         user_id: UUID
     ) -> list[entities.TransactionDM]:
         result = await self._session.execute(
-            select(TransactionsModel)
+            select(TransactionsModel).where(TransactionsModel.user_id == user_id)
         )
 
         rows = result.scalars().all()
@@ -173,3 +181,40 @@ class TransactionGateway(
         ]
 
         return transactions
+
+    async def create(
+            self,
+            user: entities.UserDM
+    ) -> str:
+        model = UsersModel(
+            id=user.id,
+            username=user.username,
+            email=user.email,
+            hashed_password=user.hashed_password,
+            created_at=user.created_at
+        )
+        self._session.add(model)
+        await self._session.commit()
+        return "User has registered"
+
+    async def read_by_email(
+            self,
+            email: str
+    ) -> UserDM | None:
+        result = await self._session.execute(
+            select(UsersModel)
+            .where(UsersModel.email==email)
+        )
+
+        model = result.scalar_one_or_none()
+
+        if model is None:
+            return None
+
+        return entities.UserDM(
+            id=model.id,
+            username=model.username,
+            email=model.email,
+            hashed_password=model.hashed_password,
+            created_at=model.created_at
+        )

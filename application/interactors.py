@@ -1,16 +1,16 @@
 import datetime
 
-from application import interfaces
-from application.dto import TransactionDTO
-from domain.entities import TransactionDM
+from application.interfaces import transactions, auth
+from application.dto import TransactionDTO, UserCreateDTO
+from domain.entities import TransactionDM, UserDM
 from uuid import UUID
 
 class AddTransactionInteractor:
     def __init__(
         self,
-        add_transaction: interfaces.TransactionCreator,
-        category_reader: interfaces.CategoryReader,
-        generate_uuid: interfaces.GenerateUUID,
+        add_transaction: transactions.TransactionCreator,
+        category_reader: transactions.CategoryReader,
+        generate_uuid: transactions.GenerateUUID,
     ) -> None:
         self._add_transaction = add_transaction
         self._category_reader = category_reader
@@ -44,7 +44,7 @@ class AddTransactionInteractor:
 class ReadTransactionInteractor:
     def __init__(
             self,
-            read_transaction: interfaces.TransactionReader
+            read_transaction: transactions.TransactionReader
     ) -> None:
         self._read_transaction = read_transaction
 
@@ -58,7 +58,7 @@ class ReadTransactionInteractor:
 class DeleteTransactionInteractor:
     def __init__(
             self,
-            delete_transaction: interfaces.TransactionDeleter
+            delete_transaction: transactions.TransactionDeleter
     ) -> None:
         self._delete_transaction = delete_transaction
 
@@ -72,7 +72,7 @@ class DeleteTransactionInteractor:
 class UpdateTransactionInteractor:
     def __init__(
             self,
-            update_transaction: interfaces.TransactionUpdater
+            update_transaction: transactions.TransactionUpdater
     ) -> None:
         self._update_transaction = update_transaction
 
@@ -96,7 +96,7 @@ class UpdateTransactionInteractor:
 class AllReadTransactionInteractor:
     def __init__(
             self,
-            all_read_transaction: interfaces.AllTransactionReader
+            all_read_transaction: transactions.AllTransactionReader
     ) -> None:
         self._all_read_transaction = all_read_transaction
 
@@ -105,3 +105,55 @@ class AllReadTransactionInteractor:
             user_id: UUID
     ) -> list[TransactionDM]:
         return await self._all_read_transaction.read_all(user_id)
+
+class CreateUserInteractor:
+    def __init__(
+            self,
+            create_user: auth.UserCreator,
+            generate_uuid: transactions.GenerateUUID,
+            hash_password: auth.AuthPasswordHasher
+    ) -> None:
+        self._create_user = create_user
+        self._generate_uuid = generate_uuid
+        self._hash_password = hash_password
+
+    async def __call__(
+            self,
+            dt: UserCreateDTO
+    ) -> str:
+        password = self._hash_password.hash(dt.hashed_password)
+
+        user = UserDM(
+            id=self._generate_uuid(),
+            username=dt.username,
+            email=dt.email,
+            hashed_password=password,
+            created_at=datetime.datetime.now()
+        )
+
+        return await self._create_user.create(user)
+
+class LoginUserInteractor:
+    def __init__(
+            self,
+            login_user: auth.UserLogin,
+            user_reader: auth.UserReader,
+            password_hasher: auth.AuthPasswordHasher
+    ) -> None:
+        self._login_user = login_user
+        self._user_reader = user_reader
+        self._password_hasher = password_hasher
+
+    async def __call__(
+            self,
+            email: str,
+            password: str
+    ) -> str | None:
+        user = await self._user_reader.read_by_email(email)
+        if user is None:
+            return None
+
+        if not self._password_hasher.verify(password, user.hashed_password):
+            return None
+
+        return await self._login_user.login(user.id)
