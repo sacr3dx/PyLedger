@@ -35,3 +35,5 @@ def get_app() -> FastAPI:
     return _app
 
 app = get_app()
+
+# docker compose up -d --build app

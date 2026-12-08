@@ -13,8 +13,9 @@ from application.interfaces.transactions import (
     CategoryReader
 )
 
-from application.interfaces.auth import UserCreator
+from application.interfaces.auth import UserCreator, UserReader
 from domain import entities
+from domain.entities import UserDM
 from infrastructure.database.models import TransactionsModel, CategoriesModel, UsersModel
 
 
@@ -25,7 +26,8 @@ class TransactionGateway(
     TransactionUpdater,
     TransactionDeleter,
     CategoryReader,
-    UserCreator
+    UserCreator,
+    UserReader
 ):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -136,7 +138,10 @@ class TransactionGateway(
 
         result = await self._session.execute(
             update(TransactionsModel)
-            .where(TransactionsModel.id == uuid)
+            .where(
+                TransactionsModel.id == uuid,
+                TransactionsModel.user_id == user_id
+            )
             .values(
                 amount=transaction.amount,
                 description=transaction.description,
@@ -157,7 +162,7 @@ class TransactionGateway(
         user_id: UUID
     ) -> list[entities.TransactionDM]:
         result = await self._session.execute(
-            select(TransactionsModel)
+            select(TransactionsModel).where(TransactionsModel.user_id == user_id)
         )
 
         rows = result.scalars().all()
@@ -191,3 +196,25 @@ class TransactionGateway(
         self._session.add(model)
         await self._session.commit()
         return "User has registered"
+
+    async def read_by_email(
+            self,
+            email: str
+    ) -> UserDM | None:
+        result = await self._session.execute(
+            select(UsersModel)
+            .where(UsersModel.email==email)
+        )
+
+        model = result.scalar_one_or_none()
+
+        if model is None:
+            return None
+
+        return entities.UserDM(
+            id=model.id,
+            username=model.username,
+            email=model.email,
+            hashed_password=model.hashed_password,
+            created_at=model.created_at
+        )

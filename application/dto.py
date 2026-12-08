@@ -13,6 +13,11 @@ class UserCreateDTO:
     hashed_password: str
 
 @dataclass(slots=True)
+class UserLoginDTO:
+    email: EmailStr
+    password: str
+
+@dataclass(slots=True)
 class UserDTO:
     id: UUID
     username: str

@@ -1,22 +1,25 @@
+from redis.asyncio import Redis
 from collections.abc import AsyncIterable
 from uuid import uuid4
 
 from dishka import AnyOf, Provider, Scope, provide, from_context
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from application.interactors import(
+from application.interactors import (
     AddTransactionInteractor,
     ReadTransactionInteractor,
     DeleteTransactionInteractor,
     UpdateTransactionInteractor,
     AllReadTransactionInteractor,
-    CreateUserInteractor
+    CreateUserInteractor, LoginUserInteractor
 )
 from application.interfaces import transactions, auth
 from config import Config
+from infrastructure.redis.redis_client import new_redis_client
 from infrastructure.auth.password_hasher import Argon2PasswordHasher
 from infrastructure.database.database import new_session_maker
 from infrastructure.database.transaction_gateways import TransactionGateway
+from infrastructure.redis.session_gateways import RedisGateway
 
 
 class AppProvide(Provider):
@@ -52,6 +55,10 @@ class AppProvide(Provider):
         async with session_maker() as session:  
             yield session
 
+    @provide(scope=Scope.APP)
+    async def get_redis(self, config: Config) -> AsyncIterable[Redis]:
+        async with new_redis_client(config.redis) as client:
+            yield client
 
     transaction_gateways = provide(
         TransactionGateway,
@@ -63,13 +70,23 @@ class AppProvide(Provider):
             transactions.TransactionUpdater,
             transactions.TransactionDeleter,
             transactions.CategoryReader,
-            auth.UserCreator
+            auth.UserCreator,
+            auth.UserReader
         ]
     )
 
     password_hasher = provide(
         Argon2PasswordHasher,
         provides=auth.AuthPasswordHasher,
+        scope=Scope.APP,
+    )
+
+    redis_gateway = provide(
+        RedisGateway,
+        provides=AnyOf[
+            auth.UserLogin,
+            auth.SessionReader
+        ],
         scope=Scope.APP,
     )
 
@@ -82,5 +99,6 @@ class AppProvide(Provider):
 
     # Interactors for operation with users
     add_user_interactor = provide(CreateUserInteractor, scope=Scope.REQUEST)
+    login_user_interactor = provide(LoginUserInteractor, scope=Scope.REQUEST)
 
     config = from_context(provides=Config, scope=Scope.APP)

@@ -120,7 +120,7 @@ class CreateUserInteractor:
     async def __call__(
             self,
             dt: UserCreateDTO
-    ) -> str | None:
+    ) -> str:
         password = self._hash_password.hash(dt.hashed_password)
 
         user = UserDM(
@@ -131,4 +131,29 @@ class CreateUserInteractor:
             created_at=datetime.datetime.now()
         )
 
-        await self._create_user.create(user)
+        return await self._create_user.create(user)
+
+class LoginUserInteractor:
+    def __init__(
+            self,
+            login_user: auth.UserLogin,
+            user_reader: auth.UserReader,
+            password_hasher: auth.AuthPasswordHasher
+    ) -> None:
+        self._login_user = login_user
+        self._user_reader = user_reader
+        self._password_hasher = password_hasher
+
+    async def __call__(
+            self,
+            email: str,
+            password: str
+    ) -> str | None:
+        user = await self._user_reader.read_by_email(email)
+        if user is None:
+            return None
+
+        if not self._password_hasher.verify(password, user.hashed_password):
+            return None
+
+        return await self._login_user.login(user.id)
