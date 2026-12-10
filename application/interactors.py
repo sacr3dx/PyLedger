@@ -157,3 +157,16 @@ class LoginUserInteractor:
             return None
 
         return await self._login_user.login(user.id)
+
+class LogoutUserInteractor:
+    def __init__(
+            self,
+            logout_user: auth.UserLogout
+    ) -> None:
+        self._logout_user = logout_user
+
+    async def __call__(
+            self,
+            session_id: str
+    ) -> str:
+        return await self._logout_user.logout(session_id)

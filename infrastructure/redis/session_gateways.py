@@ -3,12 +3,13 @@ from uuid import UUID
 
 from redis.asyncio import Redis
 
-from application.interfaces.auth import UserLogin, SessionReader
+from application.interfaces.auth import UserLogin, SessionReader, UserLogout
 
 
 class RedisGateway(
     UserLogin,
-    SessionReader
+    SessionReader,
+    UserLogout
 ):
     def __init__(self, redis_client: Redis) -> None:
         self._redis = redis_client
@@ -37,3 +38,11 @@ class RedisGateway(
             value = value.decode("utf-8")
 
         return UUID(value)
+
+    async def logout(
+            self,
+            session_id: str
+    ) -> str:
+        await self._redis.delete(f"session:{session_id}")
+
+        return "User has logout"
