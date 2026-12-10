@@ -1,8 +1,11 @@
+from typing import Annotated
+
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
 from fastapi import APIRouter, HTTPException, Response
+from fastapi.params import Cookie
 
 from application.dto import UserCreateDTO, UserLoginDTO
-from application.interactors import CreateUserInteractor, LoginUserInteractor
+from application.interactors import CreateUserInteractor, LoginUserInteractor, LogoutUserInteractor
 
 user_router = APIRouter(prefix="/user", route_class=DishkaRoute, tags=["Auth_function"])
 
@@ -37,3 +40,17 @@ async def login_user(
 
     return "Logged in"
 
+@user_router.post("/logout")
+async def logout_user(
+        response: Response,
+        interactor: FromDishka[LogoutUserInteractor],
+        session_id: Annotated[str | None, Cookie()] = None,
+) -> str:
+    if session_id is None:
+        raise HTTPException(
+            status_code=204,
+            detail="No content"
+        )
+
+    response.delete_cookie(key=session_id)
+    return await interactor(session_id)

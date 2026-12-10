@@ -52,3 +52,11 @@ class SessionReader(Protocol):
             session_id: str
     ) -> UUID | None:
         ...
+
+class UserLogout(Protocol):
+    @abstractmethod
+    async def logout(
+            self,
+            session_id: str
+    ) -> str:
+        ...

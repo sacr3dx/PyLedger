@@ -11,7 +11,7 @@ from application.interactors import (
     DeleteTransactionInteractor,
     UpdateTransactionInteractor,
     AllReadTransactionInteractor,
-    CreateUserInteractor, LoginUserInteractor
+    CreateUserInteractor, LoginUserInteractor, LogoutUserInteractor
 )
 from application.interfaces import transactions, auth
 from config import Config
@@ -85,7 +85,8 @@ class AppProvide(Provider):
         RedisGateway,
         provides=AnyOf[
             auth.UserLogin,
-            auth.SessionReader
+            auth.SessionReader,
+            auth.UserLogout
         ],
         scope=Scope.APP,
     )
@@ -100,5 +101,6 @@ class AppProvide(Provider):
     # Interactors for operation with users
     add_user_interactor = provide(CreateUserInteractor, scope=Scope.REQUEST)
     login_user_interactor = provide(LoginUserInteractor, scope=Scope.REQUEST)
+    logout_user_interactor = provide(LogoutUserInteractor, scope=Scope.REQUEST)
 
     config = from_context(provides=Config, scope=Scope.APP)
