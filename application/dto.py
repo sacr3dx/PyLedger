@@ -24,7 +24,7 @@ class UserDTO:
     email: str
 
 @dataclass(slots=True)
-class CategoriesDTO:
+class CategoryDTO:
     name: str
     type: str
 

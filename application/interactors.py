@@ -1,8 +1,8 @@
 import datetime
 
 from application.interfaces import transactions, auth, categories
-from application.dto import TransactionDTO, UserCreateDTO
-from domain.entities import TransactionDM, UserDM
+from application.dto import TransactionDTO, UserCreateDTO, CategoryDTO
+from domain.entities import TransactionDM, UserDM, CategoryDM
 from uuid import UUID
 
 class AddTransactionInteractor:
@@ -170,3 +170,27 @@ class LogoutUserInteractor:
             session_id: str
     ) -> str:
         return await self._logout_user.logout(session_id)
+
+class CreateCategoryInteractor:
+    def __init__(
+            self,
+            add_category: categories.CategoryCreator,
+            generate_uuid: transactions.GenerateUUID
+    ) -> None:
+        self._add_category = add_category
+        self._generate_uuid = generate_uuid
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            dt: CategoryDTO
+    ) -> CategoryDM:
+
+        category = CategoryDM(
+            id=self._generate_uuid(),
+            user_id=user_id,
+            name=dt.name,
+            type=dt.type
+        )
+
+        return await self._add_category.save(category)
