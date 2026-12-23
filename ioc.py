@@ -13,7 +13,7 @@ from application.interactors import (
     AllReadTransactionInteractor,
     CreateUserInteractor, LoginUserInteractor, LogoutUserInteractor
 )
-from application.interfaces import transactions, auth
+from application.interfaces import transactions, auth, categories
 from config import Config
 from infrastructure.redis.redis_client import new_redis_client
 from infrastructure.auth.password_hasher import Argon2PasswordHasher
@@ -69,7 +69,7 @@ class AppProvide(Provider):
             transactions.AllTransactionReader,
             transactions.TransactionUpdater,
             transactions.TransactionDeleter,
-            transactions.CategoryReader,
+            categories.CategoryReader,
             auth.UserCreator,
             auth.UserReader
         ]

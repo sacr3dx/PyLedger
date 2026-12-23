@@ -1,6 +1,6 @@
 import datetime
 
-from application.interfaces import transactions, auth
+from application.interfaces import transactions, auth, categories
 from application.dto import TransactionDTO, UserCreateDTO
 from domain.entities import TransactionDM, UserDM
 from uuid import UUID
@@ -9,7 +9,7 @@ class AddTransactionInteractor:
     def __init__(
         self,
         add_transaction: transactions.TransactionCreator,
-        category_reader: transactions.CategoryReader,
+        category_reader: categories.CategoryReader,
         generate_uuid: transactions.GenerateUUID,
     ) -> None:
         self._add_transaction = add_transaction
