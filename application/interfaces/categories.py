@@ -27,8 +27,8 @@ class CategoryDeleter(Protocol):
     @abstractmethod
     async def del_by_uuid(
         self,
-        uuid: UUID,
-        user_id: UUID
+        user_id: UUID,
+        uuid: UUID
     ) -> str | None:
         ...
 

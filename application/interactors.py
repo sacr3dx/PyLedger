@@ -194,3 +194,17 @@ class CreateCategoryInteractor:
         )
 
         return await self._add_category.save(category)
+
+class DeleteCategoryInteractor:
+    def __init__(
+            self,
+            delete_category: categories.CategoryDeleter
+    ) -> None:
+        self._delete_category = delete_category
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID
+    ) -> str | None:
+        return await self._delete_category.del_by_uuid(user_id, uuid)
