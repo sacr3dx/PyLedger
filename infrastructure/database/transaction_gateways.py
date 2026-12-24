@@ -9,10 +9,10 @@ from application.interfaces.transactions import (
     TransactionCreator,
     TransactionDeleter,
     TransactionReader,
-    TransactionUpdater,
-    CategoryReader
+    TransactionUpdater
 )
 
+from application.interfaces.categories import CategoryReader
 from application.interfaces.auth import UserCreator, UserReader
 from domain import entities
 from domain.entities import UserDM

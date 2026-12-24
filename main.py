@@ -10,6 +10,7 @@ from infrastructure.database.database import check_engine, check_migrations
 from ioc import AppProvide
 from controllers.http import transaction_router
 from controllers.auth_http import user_router
+from controllers.category_http import category_router
 
 config = Config()
 container = make_async_container(AppProvide(), context={Config: config})
@@ -31,6 +32,7 @@ def get_app() -> FastAPI:
     _app = FastAPI(title="PyLedger", lifespan=lifespan)
     _app.include_router(transaction_router)
     _app.include_router(user_router)
+    _app.include_router(category_router)
     setup_dishka(container, _app)
     return _app
 

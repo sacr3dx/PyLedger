@@ -11,10 +11,11 @@ from application.interactors import (
     DeleteTransactionInteractor,
     UpdateTransactionInteractor,
     AllReadTransactionInteractor,
-    CreateUserInteractor, LoginUserInteractor, LogoutUserInteractor
+    CreateUserInteractor, LoginUserInteractor, LogoutUserInteractor, CreateCategoryInteractor, DeleteCategoryInteractor
 )
-from application.interfaces import transactions, auth
+from application.interfaces import transactions, auth, categories
 from config import Config
+from infrastructure.database.category_gateways import CategoryGateway
 from infrastructure.redis.redis_client import new_redis_client
 from infrastructure.auth.password_hasher import Argon2PasswordHasher
 from infrastructure.database.database import new_session_maker
@@ -69,11 +70,19 @@ class AppProvide(Provider):
             transactions.AllTransactionReader,
             transactions.TransactionUpdater,
             transactions.TransactionDeleter,
-            transactions.CategoryReader,
+            categories.CategoryReader,
             auth.UserCreator,
             auth.UserReader
         ]
     )
+
+    category_gateways = provide(
+        CategoryGateway,
+        scope=Scope.REQUEST,
+        provides=AnyOf[
+            categories.CategoryCreator,
+            categories.CategoryDeleter
+        ])
 
     password_hasher = provide(
         Argon2PasswordHasher,
@@ -102,5 +111,9 @@ class AppProvide(Provider):
     add_user_interactor = provide(CreateUserInteractor, scope=Scope.REQUEST)
     login_user_interactor = provide(LoginUserInteractor, scope=Scope.REQUEST)
     logout_user_interactor = provide(LogoutUserInteractor, scope=Scope.REQUEST)
+
+    # Interactors for operation with categories
+    add_category_interactor = provide(CreateCategoryInteractor, scope=Scope.REQUEST)
+    delete_category_interactor = provide(DeleteCategoryInteractor, scope=Scope.REQUEST)
 
     config = from_context(provides=Config, scope=Scope.APP)

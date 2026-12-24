@@ -2,21 +2,13 @@ from abc import abstractmethod
 from typing import Protocol
 from uuid import UUID
 
-from domain.entities import TransactionDM, CategoryDM
+from domain.entities import TransactionDM
 
 
 class GenerateUUID(Protocol):
     @abstractmethod
     def __call__(self) -> UUID:
         ...
-
-class CategoryReader(Protocol):
-    @abstractmethod
-    async def read_by_category(
-        self,
-        user_id: UUID,
-        category_id: UUID,
-    ) -> CategoryDM | None: ...
 
 class TransactionCreator(Protocol):
     @abstractmethod

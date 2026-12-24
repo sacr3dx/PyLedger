@@ -2,7 +2,7 @@ import uuid
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, Numeric, String, Text, Uuid
+from sqlalchemy import DateTime, ForeignKey, Numeric, String, Text, Uuid, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
 class UsersModel(Base):
     __tablename__ = "users"
 
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     username: Mapped[str] = mapped_column(String(64))
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     hashed_password: Mapped[str] = mapped_column(String(255))
@@ -29,12 +29,11 @@ class UsersModel(Base):
 
 class CategoriesModel(Base):
     __tablename__ = "categories"
+    __table_args__ = (
+        UniqueConstraint("user_id", "name", name="uq_categories_user_id_name"),
+    )
 
-    id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid.uuid4
-        )
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False) 
     name: Mapped[str] = mapped_column(String(100))
     type: Mapped[str] = mapped_column(String(10))
@@ -51,7 +50,7 @@ class CategoriesModel(Base):
 class TransactionsModel(Base): 
     __tablename__ = "transactions"
 
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False) 
     category_id: Mapped[UUID] = mapped_column(ForeignKey("categories.id"), nullable=False)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
