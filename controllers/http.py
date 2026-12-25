@@ -1,16 +1,18 @@
+from datetime import date
 from typing import Annotated
 
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
-from fastapi import APIRouter, Path, HTTPException, Depends
+from fastapi import APIRouter, Path, HTTPException, Depends, Query
 from uuid import UUID
 
 from starlette.status import HTTP_404_NOT_FOUND
 
-from application.dto import TransactionDTO
+from application.dto import TransactionDTO, TransactionFiltersDTO
 from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor, \
     UpdateTransactionInteractor, AllReadTransactionInteractor
 from domain.entities import TransactionDM
 from controllers.auth_dependencies import get_current_user_id
+from domain.exceptions import InvalidDateRangeError
 
 transaction_router = APIRouter(prefix="/transaction", route_class=DishkaRoute, tags=["Transaction_functions"])
 
@@ -105,13 +107,21 @@ async def update_transaction(
 async def get_all_transactions(
         user_id: Annotated[UUID, Depends(get_current_user_id)],
         interactor: FromDishka[AllReadTransactionInteractor],
+        date_from: date | None = None,
+        date_to: date | None = None,
+        category_ids: Annotated[list[UUID] | None, Query()] = None
 ) -> list[TransactionDM]:
-    result = await interactor(user_id=user_id)
-
-    if not result:
+    filters = TransactionFiltersDTO(
+        date_from=date_from,
+        date_to=date_to,
+        category_ids=category_ids
+    )
+    try:
+        result = await interactor(user_id=user_id, filters=filters)
+    except InvalidDateRangeError:
         raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND,
-            detail="Transactions not found"
+            status_code=422,
+            detail="Start date cannot be later than end date"
         )
 
     return result

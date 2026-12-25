@@ -1,9 +1,12 @@
 import datetime
 
 from application.interfaces import transactions, auth, categories
-from application.dto import TransactionDTO, UserCreateDTO, CategoryDTO
+from application.dto import TransactionDTO, UserCreateDTO, CategoryDTO, TransactionFiltersDTO
 from domain.entities import TransactionDM, UserDM, CategoryDM
 from uuid import UUID
+
+from domain.exceptions import InvalidDateRangeError
+
 
 class AddTransactionInteractor:
     def __init__(
@@ -102,9 +105,17 @@ class AllReadTransactionInteractor:
 
     async def __call__(
             self,
-            user_id: UUID
+            user_id: UUID,
+            filters: TransactionFiltersDTO
     ) -> list[TransactionDM]:
-        return await self._all_read_transaction.read_all(user_id)
+        if (
+            filters.date_from is not None
+            and filters.date_to is not None
+            and filters.date_from > filters.date_to
+        ):
+            raise InvalidDateRangeError()
+
+        return await self._all_read_transaction.read_all(user_id, filters)
 
 class CreateUserInteractor:
     def __init__(

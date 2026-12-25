@@ -1,9 +1,10 @@
-from datetime import timezone
+from datetime import timezone, timedelta
 from uuid import UUID
 
 from sqlalchemy import select, delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from application.dto import TransactionFiltersDTO
 from application.interfaces.transactions import (
     AllTransactionReader,
     TransactionCreator,
@@ -132,15 +133,31 @@ class TransactionGateway(
 
     async  def read_all(
         self,
-        user_id: UUID
+        user_id: UUID,
+        filters: TransactionFiltersDTO
     ) -> list[entities.TransactionDM]:
-        result = await self._session.execute(
-            select(TransactionsModel).where(TransactionsModel.user_id == user_id)
-        )
+        stmt = select(TransactionsModel).where(
+                TransactionsModel.user_id == user_id
+            )
+
+        if filters.date_from is not None:
+            stmt = stmt.where(
+                TransactionsModel.date >= filters.date_from
+            )
+
+        if filters.date_to is not None:
+            stmt = stmt.where(
+                TransactionsModel.date < filters.date_to + timedelta(days=1)
+            )
+
+        if filters.category_ids:
+            stmt = stmt.where(
+                TransactionsModel.category_id.in_(filters.category_ids)
+            )
+
+        result = await self._session.execute(stmt)
 
         rows = result.scalars().all()
-        if not rows:
-            return []
 
         transactions=[
             entities.TransactionDM(
