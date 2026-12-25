@@ -1,9 +1,10 @@
-from datetime import timezone
+from datetime import timezone, timedelta
 from uuid import UUID
 
-from sqlalchemy import select, delete, update
+from sqlalchemy import select, delete, update, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from application.dto import TransactionFiltersDTO, TransactionPageDTO
 from application.interfaces.transactions import (
     AllTransactionReader,
     TransactionCreator,
@@ -12,11 +13,10 @@ from application.interfaces.transactions import (
     TransactionUpdater
 )
 
-from application.interfaces.categories import CategoryReader
 from application.interfaces.auth import UserCreator, UserReader
 from domain import entities
 from domain.entities import UserDM
-from infrastructure.database.models import TransactionsModel, CategoriesModel, UsersModel
+from infrastructure.database.models import TransactionsModel, UsersModel
 
 
 class TransactionGateway(
@@ -25,37 +25,11 @@ class TransactionGateway(
     AllTransactionReader,
     TransactionUpdater,
     TransactionDeleter,
-    CategoryReader,
     UserCreator,
     UserReader
 ):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
-
-    async def read_by_category(
-        self,
-        user_id: UUID,
-        category_id: UUID
-    ) -> entities.CategoryDM | None:
-        result = await self._session.execute(
-            select(CategoriesModel).where(
-                CategoriesModel.id == category_id,
-                CategoriesModel.user_id == user_id
-            )
-        )
-
-        model = result.scalar_one_or_none()
-
-        if model is None:
-            return None
-
-        return entities.CategoryDM(
-            id=model.id,
-            user_id=model.user_id,
-            name = model.name,
-            type = model.type
-        )
-
 
     async def save(
         self,
@@ -159,15 +133,43 @@ class TransactionGateway(
 
     async  def read_all(
         self,
-        user_id: UUID
-    ) -> list[entities.TransactionDM]:
-        result = await self._session.execute(
-            select(TransactionsModel).where(TransactionsModel.user_id == user_id)
+        user_id: UUID,
+        filters: TransactionFiltersDTO
+    ) -> TransactionPageDTO:
+        stmt = select(TransactionsModel).where(
+                TransactionsModel.user_id == user_id
+            )
+
+        if filters.date_from is not None:
+            stmt = stmt.where(
+                TransactionsModel.date >= filters.date_from
+            )
+
+        if filters.date_to is not None:
+            stmt = stmt.where(
+                TransactionsModel.date < filters.date_to + timedelta(days=1)
+            )
+
+        if filters.category_ids:
+            stmt = stmt.where(
+                TransactionsModel.category_id.in_(filters.category_ids)
+            )
+
+        count_result = await self._session.execute(select(func.count()).select_from(
+            stmt.subquery()
+        ))
+        total = count_result.scalar_one()
+
+        stmt = (
+            stmt
+            .order_by(TransactionsModel.date.desc(), TransactionsModel.id.desc())
+            .limit(filters.limit)
+            .offset(filters.offset)
         )
 
+        result = await self._session.execute(stmt)
+
         rows = result.scalars().all()
-        if not rows:
-            return []
 
         transactions=[
             entities.TransactionDM(
@@ -180,7 +182,12 @@ class TransactionGateway(
             ) for row in rows
         ]
 
-        return transactions
+        return TransactionPageDTO(
+            items=transactions,
+            total=total,
+            limit=filters.limit,
+            offset=filters.offset
+        )
 
     async def create(
             self,

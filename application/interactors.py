@@ -1,9 +1,12 @@
 import datetime
 
 from application.interfaces import transactions, auth, categories
-from application.dto import TransactionDTO, UserCreateDTO, CategoryDTO
+from application.dto import TransactionDTO, UserCreateDTO, CategoryDTO, TransactionFiltersDTO, TransactionPageDTO
 from domain.entities import TransactionDM, UserDM, CategoryDM
 from uuid import UUID
+
+from domain.exceptions import InvalidDateRangeError
+
 
 class AddTransactionInteractor:
     def __init__(
@@ -22,7 +25,7 @@ class AddTransactionInteractor:
         dt: TransactionDTO,
     ) -> TransactionDM:
 
-        category = await self._category_reader.read_by_category(
+        category = await self._category_reader.read_by_uuid(
             user_id=user_id,
             category_id=dt.category_id,
         )
@@ -102,9 +105,17 @@ class AllReadTransactionInteractor:
 
     async def __call__(
             self,
-            user_id: UUID
-    ) -> list[TransactionDM]:
-        return await self._all_read_transaction.read_all(user_id)
+            user_id: UUID,
+            filters: TransactionFiltersDTO
+    ) -> TransactionPageDTO:
+        if (
+            filters.date_from is not None
+            and filters.date_to is not None
+            and filters.date_from > filters.date_to
+        ):
+            raise InvalidDateRangeError()
+
+        return await self._all_read_transaction.read_all(user_id, filters)
 
 class CreateUserInteractor:
     def __init__(
@@ -208,3 +219,52 @@ class DeleteCategoryInteractor:
             uuid: UUID
     ) -> str | None:
         return await self._delete_category.del_by_uuid(user_id, uuid)
+
+class ReadCategoryInteractor:
+    def __init__(
+            self,
+            read_category: categories.CategoryReader
+    ) -> None:
+        self._read_category = read_category
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID
+    ) -> CategoryDM | None:
+        return await self._read_category.read_by_uuid(user_id, uuid)
+
+class AllReadCategoryInteractor:
+    def __init__(
+            self,
+            all_read_category: categories.AllCategoryReader
+    ) -> None:
+        self._all_read_category = all_read_category
+
+    async def __call__(
+            self,
+            user_id: UUID
+    ) -> list[CategoryDM]:
+        return await self._all_read_category.read_all(user_id)
+
+class UpdateCategoryInteractor:
+    def __init__(
+            self,
+            update_category: categories.CategoryUpdater
+    ) -> None:
+        self._update_category = update_category
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID,
+            dt: CategoryDTO
+    ) -> str | None:
+        category = CategoryDM(
+            id=uuid,
+            user_id=user_id,
+            name=dt.name,
+            type=dt.type
+        )
+
+        return await self._update_category.update(user_id, uuid, category)

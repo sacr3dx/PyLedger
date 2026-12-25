@@ -2,6 +2,7 @@ from abc import abstractmethod
 from typing import Protocol
 from uuid import UUID
 
+from application.dto import TransactionFiltersDTO, TransactionPageDTO
 from domain.entities import TransactionDM
 
 
@@ -50,7 +51,8 @@ class AllTransactionReader(Protocol):
     @abstractmethod
     async def read_all(
         self,
-        user_id: UUID
-    ) -> list[TransactionDM]:
+        user_id: UUID,
+        filters: TransactionFiltersDTO
+    ) -> TransactionPageDTO:
         ...
 

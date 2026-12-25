@@ -34,7 +34,7 @@ class CategoryDeleter(Protocol):
 
 class CategoryReader(Protocol):
     @abstractmethod
-    async def read_by_category(
+    async def read_by_uuid(
         self,
         user_id: UUID,
         category_id: UUID

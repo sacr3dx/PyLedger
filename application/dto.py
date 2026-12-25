@@ -1,9 +1,11 @@
-from datetime import datetime
+from datetime import datetime, date
 from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
 
 from pydantic import EmailStr
+
+from domain.entities import TransactionDM
 
 
 @dataclass(slots=True)
@@ -34,3 +36,18 @@ class TransactionDTO:
     amount: Decimal
     description: str | None
     date: datetime
+
+@dataclass(slots=True)
+class TransactionFiltersDTO:
+    date_from: date | None = None
+    date_to: date | None = None
+    category_ids: list[UUID] | None = None
+    limit: int = 20
+    offset: int = 0
+
+@dataclass(slots=True)
+class TransactionPageDTO:
+    items: list[TransactionDM]
+    total: int
+    limit: int
+    offset: int
