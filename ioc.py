@@ -12,7 +12,7 @@ from application.interactors import (
     UpdateTransactionInteractor,
     AllReadTransactionInteractor,
     CreateUserInteractor, LoginUserInteractor, LogoutUserInteractor, CreateCategoryInteractor, DeleteCategoryInteractor,
-    ReadCategoryInteractor
+    ReadCategoryInteractor, AllReadCategoryInteractor
 )
 from application.interfaces import transactions, auth, categories
 from config import Config
@@ -83,6 +83,7 @@ class AppProvide(Provider):
             categories.CategoryCreator,
             categories.CategoryDeleter,
             categories.CategoryReader,
+            categories.AllCategoryReader
         ])
 
     password_hasher = provide(
@@ -117,5 +118,6 @@ class AppProvide(Provider):
     add_category_interactor = provide(CreateCategoryInteractor, scope=Scope.REQUEST)
     delete_category_interactor = provide(DeleteCategoryInteractor, scope=Scope.REQUEST)
     read_category_interactor = provide(ReadCategoryInteractor, scope=Scope.REQUEST)
+    all_read_category_interactor = provide(AllReadCategoryInteractor, scope=Scope.REQUEST)
 
     config = from_context(provides=Config, scope=Scope.APP)

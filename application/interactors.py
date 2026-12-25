@@ -222,3 +222,16 @@ class ReadCategoryInteractor:
             uuid: UUID
     ) -> CategoryDM | None:
         return await self._read_category.read_by_uuid(user_id, uuid)
+
+class AllReadCategoryInteractor:
+    def __init__(
+            self,
+            all_read_category: categories.AllCategoryReader
+    ) -> None:
+        self._all_read_category = all_read_category
+
+    async def __call__(
+            self,
+            user_id: UUID
+    ) -> list[CategoryDM]:
+        return await self._all_read_category.read_all(user_id)

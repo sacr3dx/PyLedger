@@ -89,3 +89,26 @@ class CategoryGateway(
             name = model.name,
             type = model.type
         )
+
+    async  def read_all(
+        self,
+        user_id: UUID
+    ) -> list[CategoryDM]:
+        result = await self._session.execute(
+            select(CategoriesModel).where(CategoriesModel.user_id == user_id)
+        )
+
+        rows = result.scalars().all()
+        if not rows:
+            return []
+
+        categories=[
+            CategoryDM(
+                id=row.id,
+                user_id=row.user_id,
+                name=row.name,
+                type=row.type
+            ) for row in rows
+        ]
+
+        return categories
