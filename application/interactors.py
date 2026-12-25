@@ -22,7 +22,7 @@ class AddTransactionInteractor:
         dt: TransactionDTO,
     ) -> TransactionDM:
 
-        category = await self._category_reader.read_by_category(
+        category = await self._category_reader.read_by_uuid(
             user_id=user_id,
             category_id=dt.category_id,
         )
@@ -208,3 +208,17 @@ class DeleteCategoryInteractor:
             uuid: UUID
     ) -> str | None:
         return await self._delete_category.del_by_uuid(user_id, uuid)
+
+class ReadCategoryInteractor:
+    def __init__(
+            self,
+            read_category: categories.CategoryReader
+    ) -> None:
+        self._read_category = read_category
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID
+    ) -> CategoryDM | None:
+        return await self._read_category.read_by_uuid(user_id, uuid)

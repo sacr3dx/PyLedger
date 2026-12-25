@@ -12,11 +12,10 @@ from application.interfaces.transactions import (
     TransactionUpdater
 )
 
-from application.interfaces.categories import CategoryReader
 from application.interfaces.auth import UserCreator, UserReader
 from domain import entities
 from domain.entities import UserDM
-from infrastructure.database.models import TransactionsModel, CategoriesModel, UsersModel
+from infrastructure.database.models import TransactionsModel, UsersModel
 
 
 class TransactionGateway(
@@ -25,37 +24,11 @@ class TransactionGateway(
     AllTransactionReader,
     TransactionUpdater,
     TransactionDeleter,
-    CategoryReader,
     UserCreator,
     UserReader
 ):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
-
-    async def read_by_category(
-        self,
-        user_id: UUID,
-        category_id: UUID
-    ) -> entities.CategoryDM | None:
-        result = await self._session.execute(
-            select(CategoriesModel).where(
-                CategoriesModel.id == category_id,
-                CategoriesModel.user_id == user_id
-            )
-        )
-
-        model = result.scalar_one_or_none()
-
-        if model is None:
-            return None
-
-        return entities.CategoryDM(
-            id=model.id,
-            user_id=model.user_id,
-            name = model.name,
-            type = model.type
-        )
-
 
     async def save(
         self,

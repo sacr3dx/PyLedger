@@ -7,7 +7,7 @@ from uuid import UUID
 from starlette.status import HTTP_404_NOT_FOUND, HTTP_409_CONFLICT
 
 from application.dto import CategoryDTO
-from application.interactors import CreateCategoryInteractor, DeleteCategoryInteractor
+from application.interactors import CreateCategoryInteractor, DeleteCategoryInteractor, ReadCategoryInteractor
 from domain.entities import CategoryDM
 from domain.exceptions import CategoryInUseError
 from controllers.auth_dependencies import get_current_user_id
@@ -55,3 +55,22 @@ async def delete_category(
         )
 
     return result
+
+@category_router.get("/{category_id:uuid}")
+async def get_category(
+        category_id: Annotated[UUID, Path(description="Category_ID", title="Category_ID")],
+        user_id: Annotated[UUID, Depends(get_current_user_id)],
+        interactor: FromDishka[ReadCategoryInteractor]
+) -> CategoryDM:
+    category_dm = await interactor(
+        user_id=user_id,
+        uuid=category_id
+    )
+
+    if category_dm is None:
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND,
+            detail="Category not found"
+        )
+
+    return category_dm

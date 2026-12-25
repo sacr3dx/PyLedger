@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import delete, select
 from application.interfaces.categories import (
     CategoryCreator,
-    CategoryDeleter
+    CategoryDeleter, CategoryReader
 )
 from domain.entities import CategoryDM
 from domain.exceptions import CategoryInUseError
@@ -13,7 +13,8 @@ from infrastructure.database.models import CategoriesModel, TransactionsModel
 
 class CategoryGateway(
     CategoryCreator,
-    CategoryDeleter
+    CategoryDeleter,
+    CategoryReader
 ):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -64,3 +65,27 @@ class CategoryGateway(
         await self._session.commit()
 
         return "Category has been deleted"
+
+    async def read_by_uuid(
+        self,
+        user_id: UUID,
+        category_id: UUID
+    ) -> CategoryDM | None:
+        result = await self._session.execute(
+            select(CategoriesModel).where(
+                CategoriesModel.id == category_id,
+                CategoriesModel.user_id == user_id
+            )
+        )
+
+        model = result.scalar_one_or_none()
+
+        if model is None:
+            return None
+
+        return CategoryDM(
+            id=model.id,
+            user_id=model.user_id,
+            name = model.name,
+            type = model.type
+        )
