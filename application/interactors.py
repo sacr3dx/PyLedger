@@ -235,3 +235,25 @@ class AllReadCategoryInteractor:
             user_id: UUID
     ) -> list[CategoryDM]:
         return await self._all_read_category.read_all(user_id)
+
+class UpdateCategoryInteractor:
+    def __init__(
+            self,
+            update_category: categories.CategoryUpdater
+    ) -> None:
+        self._update_category = update_category
+
+    async def __call__(
+            self,
+            user_id: UUID,
+            uuid: UUID,
+            dt: CategoryDTO
+    ) -> str | None:
+        category = CategoryDM(
+            id=uuid,
+            user_id=user_id,
+            name=dt.name,
+            type=dt.type
+        )
+
+        return await self._update_category.update(user_id, uuid, category)

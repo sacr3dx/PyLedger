@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from application.interfaces.categories import (
     CategoryCreator,
     CategoryDeleter, CategoryReader
@@ -112,3 +112,28 @@ class CategoryGateway(
         ]
 
         return categories
+
+    async def update(
+        self,
+        user_id: UUID,
+        uuid: UUID,
+        category: CategoryDM
+    ) -> str | None:
+        result = await self._session.execute(
+            update(CategoriesModel)
+            .where(
+                CategoriesModel.id == uuid,
+                CategoriesModel.user_id == user_id
+            )
+            .values(
+                name=category.name,
+                type=category.type
+            )
+            .returning(CategoriesModel.id)
+        )
+
+        if result.scalar_one_or_none() is None:
+            return None
+
+        await self._session.commit()
+        return "Category has been updated"
