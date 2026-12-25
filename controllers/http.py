@@ -7,7 +7,7 @@ from uuid import UUID
 
 from starlette.status import HTTP_404_NOT_FOUND
 
-from application.dto import TransactionDTO, TransactionFiltersDTO
+from application.dto import TransactionDTO, TransactionFiltersDTO, TransactionPageDTO
 from application.interactors import AddTransactionInteractor, ReadTransactionInteractor, DeleteTransactionInteractor, \
     UpdateTransactionInteractor, AllReadTransactionInteractor
 from domain.entities import TransactionDM
@@ -109,12 +109,16 @@ async def get_all_transactions(
         interactor: FromDishka[AllReadTransactionInteractor],
         date_from: date | None = None,
         date_to: date | None = None,
-        category_ids: Annotated[list[UUID] | None, Query()] = None
-) -> list[TransactionDM]:
+        category_ids: Annotated[list[UUID] | None, Query()] = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+        offset:Annotated[int, Query(ge=0)] = 0
+) -> TransactionPageDTO:
     filters = TransactionFiltersDTO(
         date_from=date_from,
         date_to=date_to,
-        category_ids=category_ids
+        category_ids=category_ids,
+        limit=limit,
+        offset=offset
     )
     try:
         result = await interactor(user_id=user_id, filters=filters)

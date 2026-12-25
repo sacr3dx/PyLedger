@@ -1,10 +1,10 @@
 from datetime import timezone, timedelta
 from uuid import UUID
 
-from sqlalchemy import select, delete, update
+from sqlalchemy import select, delete, update, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from application.dto import TransactionFiltersDTO
+from application.dto import TransactionFiltersDTO, TransactionPageDTO
 from application.interfaces.transactions import (
     AllTransactionReader,
     TransactionCreator,
@@ -135,7 +135,7 @@ class TransactionGateway(
         self,
         user_id: UUID,
         filters: TransactionFiltersDTO
-    ) -> list[entities.TransactionDM]:
+    ) -> TransactionPageDTO:
         stmt = select(TransactionsModel).where(
                 TransactionsModel.user_id == user_id
             )
@@ -155,6 +155,18 @@ class TransactionGateway(
                 TransactionsModel.category_id.in_(filters.category_ids)
             )
 
+        count_result = await self._session.execute(select(func.count()).select_from(
+            stmt.subquery()
+        ))
+        total = count_result.scalar_one()
+
+        stmt = (
+            stmt
+            .order_by(TransactionsModel.date.desc(), TransactionsModel.id.desc())
+            .limit(filters.limit)
+            .offset(filters.offset)
+        )
+
         result = await self._session.execute(stmt)
 
         rows = result.scalars().all()
@@ -170,7 +182,12 @@ class TransactionGateway(
             ) for row in rows
         ]
 
-        return transactions
+        return TransactionPageDTO(
+            items=transactions,
+            total=total,
+            limit=filters.limit,
+            offset=filters.offset
+        )
 
     async def create(
             self,

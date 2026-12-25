@@ -1,7 +1,7 @@
 import datetime
 
 from application.interfaces import transactions, auth, categories
-from application.dto import TransactionDTO, UserCreateDTO, CategoryDTO, TransactionFiltersDTO
+from application.dto import TransactionDTO, UserCreateDTO, CategoryDTO, TransactionFiltersDTO, TransactionPageDTO
 from domain.entities import TransactionDM, UserDM, CategoryDM
 from uuid import UUID
 
@@ -107,7 +107,7 @@ class AllReadTransactionInteractor:
             self,
             user_id: UUID,
             filters: TransactionFiltersDTO
-    ) -> list[TransactionDM]:
+    ) -> TransactionPageDTO:
         if (
             filters.date_from is not None
             and filters.date_to is not None

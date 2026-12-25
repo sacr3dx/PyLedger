@@ -2,7 +2,7 @@ from abc import abstractmethod
 from typing import Protocol
 from uuid import UUID
 
-from application.dto import TransactionFiltersDTO
+from application.dto import TransactionFiltersDTO, TransactionPageDTO
 from domain.entities import TransactionDM
 
 
@@ -53,6 +53,6 @@ class AllTransactionReader(Protocol):
         self,
         user_id: UUID,
         filters: TransactionFiltersDTO
-    ) -> list[TransactionDM]:
+    ) -> TransactionPageDTO:
         ...
 
