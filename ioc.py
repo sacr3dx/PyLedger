@@ -16,12 +16,13 @@ from application.interactors import (
 )
 from application.interfaces import transactions, auth, categories
 from config import Config
-from infrastructure.database.category_gateways import CategoryGateway
 from infrastructure.redis.redis_client import new_redis_client
 from infrastructure.auth.password_hasher import Argon2PasswordHasher
 from infrastructure.database.database import new_session_maker
-from infrastructure.database.transaction_gateways import TransactionGateway
-from infrastructure.redis.session_gateways import RedisGateway
+from infrastructure.gateways.auth_gateways import AuthGateway
+from infrastructure.gateways.category_gateways import CategoryGateway
+from infrastructure.gateways.transaction_gateways import TransactionGateway
+from infrastructure.gateways.session_gateways import RedisGateway
 
 
 class AppProvide(Provider):
@@ -71,9 +72,13 @@ class AppProvide(Provider):
             transactions.AllTransactionReader,
             transactions.TransactionUpdater,
             transactions.TransactionDeleter,
-            auth.UserCreator,
-            auth.UserReader
         ]
+    )
+
+    auth_gateways = provide(
+        AuthGateway,
+        scope=Scope.REQUEST,
+        provides=AnyOf[auth.UserCreator, auth.UserReader],
     )
 
     category_gateways = provide(
