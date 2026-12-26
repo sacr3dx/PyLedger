@@ -113,6 +113,7 @@ class TransactionGateway(
                 TransactionsModel.user_id == user_id
             )
             .values(
+                category_id=transaction.category_id,
                 amount=transaction.amount,
                 description=transaction.description,
                 date=date

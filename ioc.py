@@ -14,8 +14,10 @@ from application.interactors import (
     CreateUserInteractor, LoginUserInteractor, LogoutUserInteractor, CreateCategoryInteractor, DeleteCategoryInteractor,
     ReadCategoryInteractor, AllReadCategoryInteractor, UpdateCategoryInteractor
 )
-from application.interfaces import transactions, auth, categories
+from application.interactors.analytic_interactors import ReadBalanceInteractor
+from application.interfaces import transactions, auth, categories, analytics
 from config import Config
+from infrastructure.gateways.analytic_gateways import AnalyticGateway
 from infrastructure.redis.redis_client import new_redis_client
 from infrastructure.auth.password_hasher import Argon2PasswordHasher
 from infrastructure.database.database import new_session_maker
@@ -92,6 +94,14 @@ class AppProvide(Provider):
             categories.CategoryUpdater
         ])
 
+    analytic_gateways = provide(
+        AnalyticGateway,
+        scope=Scope.REQUEST,
+        provides=AnyOf[
+            analytics.BalanceReader
+        ]
+    )
+
     password_hasher = provide(
         Argon2PasswordHasher,
         provides=auth.AuthPasswordHasher,
@@ -126,5 +136,8 @@ class AppProvide(Provider):
     read_category_interactor = provide(ReadCategoryInteractor, scope=Scope.REQUEST)
     all_read_category_interactor = provide(AllReadCategoryInteractor, scope=Scope.REQUEST)
     update_category_interactor = provide(UpdateCategoryInteractor, scope=Scope.REQUEST)
+
+    #Interactors for analytics
+    read_balance_interactor = provide(ReadBalanceInteractor, scope=Scope.REQUEST)
 
     config = from_context(provides=Config, scope=Scope.APP)

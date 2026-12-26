@@ -12,7 +12,7 @@ from application.interactors import AddTransactionInteractor, ReadTransactionInt
     UpdateTransactionInteractor, AllReadTransactionInteractor
 from domain.entities import TransactionDM
 from controllers.auth_dependencies import get_current_user_id
-from domain.exceptions import InvalidDateRangeError
+from domain.exceptions import CategoryNotFoundError, InvalidDateRangeError
 
 transaction_router = APIRouter(prefix="/transaction", route_class=DishkaRoute, tags=["Transaction_functions"])
 
@@ -89,11 +89,17 @@ async def update_transaction(
         date=data.date
     )
 
-    result = await interactor(
-        user_id=user_id,
-        uuid=transaction_id,
-        dt=dto
-    )
+    try:
+        result = await interactor(
+            user_id=user_id,
+            uuid=transaction_id,
+            dt=dto
+        )
+    except CategoryNotFoundError:
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND,
+            detail="Category not found",
+        )
 
     if result is None:
         raise HTTPException(

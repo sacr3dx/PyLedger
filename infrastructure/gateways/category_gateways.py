@@ -7,6 +7,7 @@ from application.interfaces.categories import (
     CategoryDeleter, CategoryReader
 )
 from domain.entities import CategoryDM
+from domain.enums import CategoryType
 from domain.exceptions import CategoryInUseError
 from infrastructure.database.models import CategoriesModel, TransactionsModel
 
@@ -87,7 +88,7 @@ class CategoryGateway(
             id=model.id,
             user_id=model.user_id,
             name = model.name,
-            type = model.type
+            type = CategoryType(model.type)
         )
 
     async  def read_all(
@@ -127,7 +128,7 @@ class CategoryGateway(
             )
             .values(
                 name=category.name,
-                type=category.type
+                type=CategoryType(category.type)
             )
             .returning(CategoriesModel.id)
         )

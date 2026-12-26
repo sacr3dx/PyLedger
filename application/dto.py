@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import EmailStr
 
 from domain.entities import TransactionDM
+from domain.enums import CategoryType
 
 
 @dataclass(slots=True)
@@ -28,7 +29,7 @@ class UserDTO:
 @dataclass(slots=True)
 class CategoryDTO:
     name: str
-    type: str
+    type: CategoryType
 
 @dataclass(slots=True)
 class TransactionDTO:

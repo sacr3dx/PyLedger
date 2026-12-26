@@ -4,7 +4,7 @@ from uuid import UUID
 from application.dto import TransactionDTO, TransactionFiltersDTO, TransactionPageDTO
 from application.interfaces import categories, transactions
 from domain.entities import TransactionDM
-from domain.exceptions import InvalidDateRangeError
+from domain.exceptions import CategoryNotFoundError, InvalidDateRangeError
 
 
 class AddTransactionInteractor:
@@ -77,9 +77,11 @@ class DeleteTransactionInteractor:
 class UpdateTransactionInteractor:
     def __init__(
             self,
-            update_transaction: transactions.TransactionUpdater
+            update_transaction: transactions.TransactionUpdater,
+            category_reader: categories.CategoryReader,
     ) -> None:
         self._update_transaction = update_transaction
+        self._category_reader = category_reader
 
     async def __call__(
             self,
@@ -87,6 +89,13 @@ class UpdateTransactionInteractor:
             uuid: UUID,
             dt: TransactionDTO
     ) -> str | None:
+        category = await self._category_reader.read_by_uuid(
+            user_id=user_id,
+            category_id=dt.category_id,
+        )
+        if category is None:
+            raise CategoryNotFoundError()
+
         transaction = TransactionDM(
             id=uuid,
             user_id=user_id,

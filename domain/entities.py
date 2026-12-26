@@ -3,6 +3,8 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
+from domain.enums import CategoryType
+
 
 @dataclass(slots=True)
 class UserDM:
@@ -17,7 +19,7 @@ class CategoryDM:
     id: UUID
     user_id: UUID
     name: str
-    type: str
+    type: CategoryType
 
 @dataclass(slots=True)
 class TransactionDM:

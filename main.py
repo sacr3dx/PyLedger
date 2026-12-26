@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from config import Config
+from controllers.analytic_http import analytic_router
 from infrastructure.database.database import check_engine, check_migrations
 from ioc import AppProvide
 from controllers.http import transaction_router
@@ -33,6 +34,7 @@ def get_app() -> FastAPI:
     _app.include_router(transaction_router)
     _app.include_router(user_router)
     _app.include_router(category_router)
+    _app.include_router(analytic_router)
     setup_dishka(container, _app)
     return _app
 
